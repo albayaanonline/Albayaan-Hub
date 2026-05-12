@@ -11,35 +11,36 @@ import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
+import { useSettings } from "@/context/SettingsContext";
 import { useApp } from "@/context/AppContext";
 import { GlassCard } from "@/components/GlassCard";
 import { TaskItem } from "@/components/TaskItem";
 import { ProgressBar } from "@/components/ProgressBar";
 import { SectionHeader } from "@/components/SectionHeader";
 import { AddModal } from "@/components/AddModal";
-import T from "@/constants/i18n";
 
 const PINK = "#EC4899";
 
 export default function PersonalScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useSettings();
   const { habitLog, tasks, togglePrayer, updateHabit, addTask, toggleTask, deleteTask } = useApp();
   const [addTaskVisible, setAddTaskVisible] = useState(false);
   const [sleepModalVisible, setSleepModalVisible] = useState(false);
   const [quranModalVisible, setQuranModalVisible] = useState(false);
 
-  const personalTasks = tasks.filter(t => t.category === "personal");
+  const personalTasks = tasks.filter(task => task.category === "personal");
   const prayersDone = habitLog.prayers.filter(p => p.done).length;
 
   const topInset = Platform.OS === "web" ? 67 : insets.top;
   const bottomInset = Platform.OS === "web" ? 34 : 0;
 
   const habits = [
-    { label: T.english2, icon: "book", value: habitLog.englishMinutes, target: 30, unit: "min", color: "#3B82F6", onAdd: () => updateHabit({ englishMinutes: Math.min(habitLog.englishMinutes + 10, 120) }) },
-    { label: T.coding2, icon: "code", value: habitLog.codingMinutes, target: 60, unit: "min", color: "#22C55E", onAdd: () => updateHabit({ codingMinutes: Math.min(habitLog.codingMinutes + 15, 180) }) },
-    { label: T.sleep, icon: "moon", value: habitLog.sleepHours, target: 8, unit: "hrs", color: "#8B5CF6", onAdd: () => setSleepModalVisible(true) },
-    { label: T.meals, icon: "coffee", value: habitLog.mealsLogged, target: 3, unit: "meals", color: "#F59E0B", onAdd: () => updateHabit({ mealsLogged: Math.min(habitLog.mealsLogged + 1, 5) }) },
+    { label: t.english2, icon: "book", value: habitLog.englishMinutes, target: 30, unit: "min", color: "#3B82F6", onAdd: () => updateHabit({ englishMinutes: Math.min(habitLog.englishMinutes + 10, 120) }) },
+    { label: t.coding2, icon: "code", value: habitLog.codingMinutes, target: 60, unit: "min", color: "#22C55E", onAdd: () => updateHabit({ codingMinutes: Math.min(habitLog.codingMinutes + 15, 180) }) },
+    { label: t.sleep, icon: "moon", value: habitLog.sleepHours, target: 8, unit: "hrs", color: "#8B5CF6", onAdd: () => setSleepModalVisible(true) },
+    { label: t.meals, icon: "coffee", value: habitLog.mealsLogged, target: 3, unit: "meals", color: "#F59E0B", onAdd: () => updateHabit({ mealsLogged: Math.min(habitLog.mealsLogged + 1, 5) }) },
   ];
 
   return (
@@ -51,40 +52,32 @@ export default function PersonalScreen() {
           { paddingTop: topInset + 16, paddingBottom: bottomInset + 100 },
         ]}
       >
-        {/* Header */}
         <View style={styles.pageHeader}>
           <View style={[styles.iconBig, { backgroundColor: PINK + "22" }]}>
             <Feather name="user" size={22} color={PINK} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.foreground }]}>{T.personalTitle}</Text>
-            <Text style={[styles.sub, { color: colors.mutedForeground }]}>{T.personalSub}</Text>
+            <Text style={[styles.title, { color: colors.foreground }]}>{t.personalTitle}</Text>
+            <Text style={[styles.sub, { color: colors.mutedForeground }]}>{t.personalSub}</Text>
           </View>
         </View>
 
         {/* Prayer Tracker */}
-        <SectionHeader title={T.prayerTracker} />
+        <SectionHeader title={t.prayerTracker} />
         <GlassCard style={{ marginBottom: 18 }}>
           <View style={styles.prayerSummary}>
             <Text style={[styles.prayerCount, { color: PINK }]}>{prayersDone}/5</Text>
-            <Text style={[styles.prayerLabel, { color: colors.mutedForeground }]}>{T.prayersCompleted}</Text>
+            <Text style={[styles.prayerLabel, { color: colors.mutedForeground }]}>{t.prayersCompleted}</Text>
           </View>
           <ProgressBar progress={prayersDone / 5} color={PINK} height={8} />
           <View style={styles.prayerGrid}>
             {habitLog.prayers.map(p => (
               <Pressable
                 key={p.name}
-                onPress={() => {
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  togglePrayer(p.name);
-                }}
+                onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); togglePrayer(p.name); }}
                 style={[
                   styles.prayerChip,
-                  {
-                    backgroundColor: p.done ? PINK + "22" : colors.muted,
-                    borderColor: p.done ? PINK : colors.border,
-                    borderWidth: 1,
-                  },
+                  { backgroundColor: p.done ? PINK + "22" : colors.muted, borderColor: p.done ? PINK : colors.border, borderWidth: 1 },
                 ]}
               >
                 <Feather name={p.done ? "check-circle" : "circle"} size={14} color={p.done ? PINK : colors.mutedForeground} />
@@ -94,12 +87,8 @@ export default function PersonalScreen() {
           </View>
         </GlassCard>
 
-        {/* Quran / Hizbi */}
-        <SectionHeader
-          title={T.quranHizbi}
-          onAction={() => setQuranModalVisible(true)}
-          actionLabel={T.update.split(" / ")[0]}
-        />
+        {/* Quran */}
+        <SectionHeader title={t.quranHizbi} onAction={() => setQuranModalVisible(true)} actionLabel={t.update} />
         <GlassCard style={{ marginBottom: 18 }}>
           <View style={styles.quranRow}>
             <View style={[styles.quranIcon, { backgroundColor: "#22C55E22" }]}>
@@ -107,10 +96,8 @@ export default function PersonalScreen() {
             </View>
             <View style={{ flex: 1, marginLeft: 14 }}>
               <Text style={[styles.quranPages, { color: colors.foreground }]}>
-                {habitLog.quranPages}{" "}
-                <Text style={[styles.quranTarget, { color: colors.mutedForeground }]}>
-                  / {habitLog.targetPages} {T.pagesRead.split(" / ")[0]}
-                </Text>
+                {habitLog.quranPages}
+                <Text style={[styles.quranTarget, { color: colors.mutedForeground }]}> / {habitLog.targetPages} {t.pagesRead}</Text>
               </Text>
               <View style={{ marginTop: 8 }}>
                 <ProgressBar progress={habitLog.quranPages / Math.max(1, habitLog.targetPages)} color="#22C55E" />
@@ -120,7 +107,7 @@ export default function PersonalScreen() {
         </GlassCard>
 
         {/* Daily Habits */}
-        <SectionHeader title={T.dailyHabits} />
+        <SectionHeader title={t.dailyHabits} />
         <View style={{ gap: 10, marginBottom: 18 }}>
           {habits.map(h => (
             <GlassCard key={h.label} padding={14}>
@@ -134,9 +121,7 @@ export default function PersonalScreen() {
                     <ProgressBar progress={h.value / h.target} color={h.color} height={5} />
                   </View>
                 </View>
-                <Text style={[styles.habitVal, { color: h.color }]}>
-                  {h.value}/{h.target} {h.unit}
-                </Text>
+                <Text style={[styles.habitVal, { color: h.color }]}>{h.value}/{h.target} {h.unit}</Text>
                 <Pressable
                   onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); h.onAdd(); }}
                   style={[styles.plusBtn, { backgroundColor: h.color + "22" }]}
@@ -150,24 +135,24 @@ export default function PersonalScreen() {
 
         {/* Personal Goals */}
         <SectionHeader
-          title={T.personalGoals}
+          title={t.personalGoals}
           onAction={() => setAddTaskVisible(true)}
-          actionLabel={`+ ${T.add.split(" / ")[0]}`}
+          actionLabel={`+ ${t.add}`}
         />
         <GlassCard style={{ marginBottom: 18 }}>
           {personalTasks.length === 0 && (
             <View style={styles.empty}>
               <Feather name="target" size={28} color={colors.mutedForeground} />
-              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No goals / Yoolal ma jiraan</Text>
+              <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{t.noTasks}</Text>
             </View>
           )}
-          {personalTasks.map(t => (
+          {personalTasks.map(task => (
             <TaskItem
-              key={t.id}
-              title={t.title}
-              done={t.done}
-              onToggle={() => toggleTask(t.id)}
-              onDelete={() => deleteTask(t.id)}
+              key={task.id}
+              title={task.title}
+              done={task.done}
+              onToggle={() => toggleTask(task.id)}
+              onDelete={() => deleteTask(task.id)}
               accent={PINK}
             />
           ))}
@@ -180,11 +165,11 @@ export default function PersonalScreen() {
               <Feather name="zap" size={20} color={colors.accent} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.focusTitle, { color: colors.foreground }]}>{T.focusMode}</Text>
-              <Text style={[styles.focusSub, { color: colors.mutedForeground }]}>{T.focusSub}</Text>
+              <Text style={[styles.focusTitle, { color: colors.foreground }]}>{t.focusMode}</Text>
+              <Text style={[styles.focusSub, { color: colors.mutedForeground }]}>{t.focusSub}</Text>
             </View>
             <View style={[styles.focusBadge, { backgroundColor: colors.accent + "22" }]}>
-              <Text style={[styles.focusBadgeText, { color: colors.accent }]}>{T.comingSoon}</Text>
+              <Text style={[styles.focusBadgeText, { color: colors.accent }]}>{t.comingSoon}</Text>
             </View>
           </View>
         </GlassCard>
@@ -192,8 +177,8 @@ export default function PersonalScreen() {
 
       <AddModal
         visible={addTaskVisible}
-        title={`Add Goal / Kudar Yool`}
-        fields={[{ key: "title", label: "Goal / Yoolka", placeholder: "e.g. Read 10 pages / Akri 10 Bog" }]}
+        title={t.addGoal}
+        fields={[{ key: "title", label: t.personalGoals, placeholder: t.goalPlaceholder }]}
         onClose={() => setAddTaskVisible(false)}
         onSubmit={v => {
           if (v.title?.trim()) addTask({ title: v.title.trim(), done: false, category: "personal" });
@@ -201,8 +186,8 @@ export default function PersonalScreen() {
       />
       <AddModal
         visible={sleepModalVisible}
-        title={T.logSleep}
-        fields={[{ key: "hours", label: T.hoursSlept, numeric: true }]}
+        title={t.logSleep}
+        fields={[{ key: "hours", label: t.hoursSlept, numeric: true }]}
         onClose={() => setSleepModalVisible(false)}
         onSubmit={v => {
           const h = Number(v.hours);
@@ -211,10 +196,10 @@ export default function PersonalScreen() {
       />
       <AddModal
         visible={quranModalVisible}
-        title={T.updateQuran}
+        title={t.updateQuran}
         fields={[
-          { key: "pages", label: T.pagesRead, numeric: true },
-          { key: "target", label: T.dailyTarget, numeric: true },
+          { key: "pages", label: t.pagesRead, numeric: true },
+          { key: "target", label: t.dailyTarget, numeric: true },
         ]}
         onClose={() => setQuranModalVisible(false)}
         onSubmit={v => {

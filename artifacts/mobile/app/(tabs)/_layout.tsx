@@ -5,32 +5,33 @@ import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 import { SymbolView } from "expo-symbols";
 import { Feather } from "@expo/vector-icons";
 import React from "react";
-import { Platform, StyleSheet, View, useColorScheme } from "react-native";
-
+import { Platform, StyleSheet, View } from "react-native";
 import { useColors } from "@/hooks/useColors";
+import { useSettings } from "@/context/SettingsContext";
 
 function NativeTabLayout() {
+  const { t } = useSettings();
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>Dashboard</Label>
+        <Label>{t.navHome}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="college">
         <Icon sf={{ default: "book", selected: "book.fill" }} />
-        <Label>College</Label>
+        <Label>{t.navCollege}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="royalhomes">
         <Icon sf={{ default: "house.lodge", selected: "house.lodge.fill" }} />
-        <Label>Homes</Label>
+        <Label>{t.navRealEstate}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="aama">
         <Icon sf={{ default: "paintpalette", selected: "paintpalette.fill" }} />
-        <Label>AAMA</Label>
+        <Label>{t.navAama}</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="personal">
         <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>Personal</Label>
+        <Label>{t.navPersonal}</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -38,16 +39,15 @@ function NativeTabLayout() {
 
 function ClassicTabLayout() {
   const colors = useColors();
-  const colorScheme = useColorScheme();
-  const isDark = true;
+  const { t } = useSettings();
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
 
   const tabIcon = (name: string, color: string, iosSF?: string) =>
     isIOS && iosSF ? (
-      <SymbolView name={iosSF as any} tintColor={color} size={24} />
+      <SymbolView name={iosSF as any} tintColor={color} size={22} />
     ) : (
-      <Feather name={name as any} size={22} color={color} />
+      <Feather name={name as any} size={21} color={color} />
     );
 
   return (
@@ -76,49 +76,17 @@ function ClassicTabLayout() {
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Dashboard",
-          tabBarIcon: ({ color }) => tabIcon("home", color, "house"),
-        }}
-      />
-      <Tabs.Screen
-        name="college"
-        options={{
-          title: "College",
-          tabBarIcon: ({ color }) => tabIcon("book-open", color, "book"),
-        }}
-      />
-      <Tabs.Screen
-        name="royalhomes"
-        options={{
-          title: "Homes / Guryaha",
-          tabBarIcon: ({ color }) => tabIcon("home", color, "house.lodge"),
-        }}
-      />
-      <Tabs.Screen
-        name="aama"
-        options={{
-          title: "AAMA",
-          tabBarIcon: ({ color }) => tabIcon("layers", color, "paintpalette"),
-        }}
-      />
-      <Tabs.Screen
-        name="personal"
-        options={{
-          title: "Personal",
-          tabBarIcon: ({ color }) => tabIcon("user", color, "person"),
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: t.navHome, tabBarIcon: ({ color }) => tabIcon("home", color, "house") }} />
+      <Tabs.Screen name="college" options={{ title: t.navCollege, tabBarIcon: ({ color }) => tabIcon("book-open", color, "book") }} />
+      <Tabs.Screen name="royalhomes" options={{ title: t.navRealEstate, tabBarIcon: ({ color }) => tabIcon("home", color, "house.lodge") }} />
+      <Tabs.Screen name="aama" options={{ title: t.navAama, tabBarIcon: ({ color }) => tabIcon("layers", color, "paintpalette") }} />
+      <Tabs.Screen name="personal" options={{ title: t.navPersonal, tabBarIcon: ({ color }) => tabIcon("user", color, "person") }} />
     </Tabs>
   );
 }
 
 export default function TabLayout() {
-  if (isLiquidGlassAvailable()) {
-    return <NativeTabLayout />;
-  }
+  if (isLiquidGlassAvailable()) return <NativeTabLayout />;
   return <ClassicTabLayout />;
 }
 

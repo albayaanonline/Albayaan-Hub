@@ -12,6 +12,7 @@ import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
+import { useSettings } from "@/context/SettingsContext";
 import { useApp } from "@/context/AppContext";
 import { GlassCard } from "@/components/GlassCard";
 import { StatCard } from "@/components/StatCard";
@@ -19,20 +20,22 @@ import { TaskItem } from "@/components/TaskItem";
 import { ProgressBar } from "@/components/ProgressBar";
 import { SectionHeader } from "@/components/SectionHeader";
 import { AddModal } from "@/components/AddModal";
-import T from "@/constants/i18n";
+import { SettingsModal } from "@/components/SettingsModal";
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAYS_EN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t, theme } = useSettings();
   const { tasks, students, properties, projects, goals, addTask, toggleTask, deleteTask } = useApp();
   const [addVisible, setAddVisible] = useState(false);
+  const [settingsVisible, setSettingsVisible] = useState(false);
   const [search, setSearch] = useState("");
 
   const now = new Date();
-  const dateStr = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
+  const dateStr = `${DAYS_EN[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
 
   const todayTasks = tasks.filter(t =>
     search ? t.title.toLowerCase().includes(search.toLowerCase()) : true
@@ -59,12 +62,15 @@ export default function HomeScreen() {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={[styles.brand, { color: colors.primary }]}>ALBAYAAN</Text>
+            <Text style={[styles.brand, { color: colors.primary }]}>{t.brand}</Text>
             <Text style={[styles.date, { color: colors.mutedForeground }]}>{dateStr}</Text>
           </View>
-          <View style={[styles.avatar, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "44" }]}>
-            <Text style={[styles.avatarText, { color: colors.primary }]}>A</Text>
-          </View>
+          <Pressable
+            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setSettingsVisible(true); }}
+            style={[styles.avatar, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "44" }]}
+          >
+            <Feather name="settings" size={18} color={colors.primary} />
+          </Pressable>
         </View>
 
         {/* Search */}
@@ -72,29 +78,34 @@ export default function HomeScreen() {
           <Feather name="search" size={16} color={colors.mutedForeground} />
           <TextInput
             style={[styles.searchInput, { color: colors.foreground }]}
-            placeholder={T.searchTasks}
+            placeholder={t.searchTasks}
             placeholderTextColor={colors.mutedForeground}
             value={search}
             onChangeText={setSearch}
           />
+          {search ? (
+            <Pressable onPress={() => setSearch("")} hitSlop={8}>
+              <Feather name="x" size={14} color={colors.mutedForeground} />
+            </Pressable>
+          ) : null}
         </View>
 
         {/* Stats Row */}
         <View style={styles.statsRow}>
-          <StatCard icon="users" label={T.students.split(" / ")[0]} value={activeStudents} color={colors.primary} />
+          <StatCard icon="users" label={t.students} value={activeStudents} color={colors.primary} />
           <View style={{ width: 10 }} />
-          <StatCard icon="home" label={T.properties.split(" / ")[0]} value={availableProps} color={colors.accent} />
+          <StatCard icon="home" label={t.properties} value={availableProps} color={colors.accent} />
           <View style={{ width: 10 }} />
-          <StatCard icon="briefcase" label={T.projects.split(" / ")[0]} value={activeProjects} color="#8B5CF6" />
+          <StatCard icon="briefcase" label={t.projects} value={activeProjects} color="#8B5CF6" />
         </View>
 
         {/* Productivity Score */}
         <GlassCard style={styles.scoreCard}>
           <View style={styles.scoreHeader}>
             <View>
-              <Text style={[styles.scoreLabel, { color: colors.mutedForeground }]}>{T.todayProgress}</Text>
+              <Text style={[styles.scoreLabel, { color: colors.mutedForeground }]}>{t.todayProgress}</Text>
               <Text style={[styles.scoreValue, { color: colors.foreground }]}>
-                {doneTasks}/{todayTasks.length} {T.tasksLabel}
+                {doneTasks}/{todayTasks.length} {t.tasksLabel}
               </Text>
             </View>
             <View style={[styles.percentBadge, { backgroundColor: colors.primary + "22" }]}>
@@ -109,7 +120,7 @@ export default function HomeScreen() {
         </GlassCard>
 
         {/* Goals Overview */}
-        <SectionHeader title={T.weeklyGoals} />
+        <SectionHeader title={t.weeklyGoals} />
         <GlassCard>
           {goals.map((g, i) => (
             <View
@@ -120,7 +131,7 @@ export default function HomeScreen() {
               ]}
             >
               <View style={{ flex: 1 }}>
-                <Text style={[styles.goalTitle, { color: colors.foreground }]}>{g.title}</Text>
+                <Text style={[styles.goalTitle, { color: colors.foreground }]} numberOfLines={1}>{g.title}</Text>
                 <View style={{ marginTop: 6 }}>
                   <ProgressBar
                     progress={g.progress / g.target}
@@ -143,31 +154,28 @@ export default function HomeScreen() {
         {/* Tasks */}
         <View style={{ marginTop: 18 }}>
           <SectionHeader
-            title={T.todaysTasks}
-            onAction={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              setAddVisible(true);
-            }}
-            actionLabel={`+ ${T.add.split(" / ")[0]}`}
+            title={t.todaysTasks}
+            onAction={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setAddVisible(true); }}
+            actionLabel={`+ ${t.add}`}
           />
           <GlassCard>
             {todayTasks.length === 0 && (
               <View style={styles.emptyWrap}>
                 <Feather name="check-square" size={28} color={colors.mutedForeground} />
-                <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{T.noTasks}</Text>
+                <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{t.noTasks}</Text>
               </View>
             )}
-            {todayTasks.map(t => (
+            {todayTasks.map(task => (
               <TaskItem
-                key={t.id}
-                title={t.title}
-                done={t.done}
-                onToggle={() => toggleTask(t.id)}
-                onDelete={() => deleteTask(t.id)}
+                key={task.id}
+                title={task.title}
+                done={task.done}
+                onToggle={() => toggleTask(task.id)}
+                onDelete={() => deleteTask(task.id)}
                 accent={
-                  t.category === "college" ? colors.primary :
-                  t.category === "royalhomes" ? colors.accent :
-                  t.category === "aama" ? "#8B5CF6" : "#EC4899"
+                  task.category === "college" ? colors.primary :
+                  task.category === "royalhomes" ? colors.accent :
+                  task.category === "aama" ? "#8B5CF6" : "#EC4899"
                 }
               />
             ))}
@@ -176,19 +184,19 @@ export default function HomeScreen() {
 
         {/* Business Snapshot */}
         <View style={{ marginTop: 18 }}>
-          <SectionHeader title={T.businessSnapshot} />
+          <SectionHeader title={t.businessSnapshot} />
           <View style={styles.snapshotGrid}>
             {[
-              { label: "Albayaan College", icon: "book-open", color: colors.primary, val: `${activeStudents} ${T.students.split(" / ")[1] || "ardayda"}` },
-              { label: "Royal Homes", icon: "home", color: colors.accent, val: `${availableProps} ${T.properties.split(" / ")[1] || "hanti"}` },
-              { label: "AAMA Service", icon: "layers", color: "#8B5CF6", val: `${activeProjects} ${T.aamaActive.split(" / ")[1] || "socda"}` },
-              { label: "Personal / Shakhsi", icon: "user", color: "#EC4899", val: "On Track / Fiican" },
+              { label: t.collegeTitle, icon: "book-open", color: colors.primary, val: `${activeStudents} ${t.students}` },
+              { label: t.realEstateTitle, icon: "home", color: colors.accent, val: `${availableProps} ${t.properties}` },
+              { label: t.aamaTitle, icon: "layers", color: "#8B5CF6", val: `${activeProjects} ${t.aamaActive}` },
+              { label: t.personalTitle, icon: "user", color: "#EC4899", val: "✓" },
             ].map(item => (
               <GlassCard key={item.label} style={styles.snapshotCard} padding={14}>
                 <View style={[styles.snapIcon, { backgroundColor: item.color + "22" }]}>
                   <Feather name={item.icon as any} size={18} color={item.color} />
                 </View>
-                <Text style={[styles.snapLabel, { color: colors.mutedForeground }]}>{item.label}</Text>
+                <Text style={[styles.snapLabel, { color: colors.mutedForeground }]} numberOfLines={1}>{item.label}</Text>
                 <Text style={[styles.snapVal, { color: colors.foreground }]}>{item.val}</Text>
               </GlassCard>
             ))}
@@ -198,13 +206,14 @@ export default function HomeScreen() {
 
       <AddModal
         visible={addVisible}
-        title="Add Task / Kudar Hawsha"
-        fields={[{ key: "title", label: "Task / Hawsha", placeholder: "What needs to be done? / Maxaa la qabsan?" }]}
+        title={t.addTask}
+        fields={[{ key: "title", label: t.addTask, placeholder: t.taskPlaceholder }]}
         onClose={() => setAddVisible(false)}
         onSubmit={v => {
           if (v.title?.trim()) addTask({ title: v.title.trim(), done: false, category: "home" });
         }}
       />
+      <SettingsModal visible={settingsVisible} onClose={() => setSettingsVisible(false)} />
     </View>
   );
 }
@@ -216,7 +225,6 @@ const styles = StyleSheet.create({
   brand: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: 2 },
   date: { fontSize: 13, fontFamily: "Inter_400Regular", marginTop: 2 },
   avatar: { width: 42, height: 42, borderRadius: 21, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontSize: 18, fontFamily: "Inter_700Bold" },
   searchBox: { flexDirection: "row", alignItems: "center", borderRadius: 12, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 10, gap: 10, marginBottom: 18 },
   searchInput: { flex: 1, fontSize: 14, fontFamily: "Inter_400Regular" },
   statsRow: { flexDirection: "row", marginBottom: 16 },
@@ -230,7 +238,7 @@ const styles = StyleSheet.create({
   goalTitle: { fontSize: 13, fontFamily: "Inter_500Medium" },
   goalVal: { fontSize: 12, fontFamily: "Inter_500Medium", minWidth: 40, textAlign: "right" },
   emptyWrap: { alignItems: "center", paddingVertical: 24, gap: 8 },
-  emptyText: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
+  emptyText: { fontSize: 14, fontFamily: "Inter_400Regular" },
   snapshotGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   snapshotCard: { width: "47%", gap: 6 },
   snapIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 4 },

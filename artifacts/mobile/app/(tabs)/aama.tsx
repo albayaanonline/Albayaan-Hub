@@ -11,6 +11,7 @@ import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
+import { useSettings } from "@/context/SettingsContext";
 import { useApp, Project } from "@/context/AppContext";
 import { GlassCard } from "@/components/GlassCard";
 import { StatCard } from "@/components/StatCard";
@@ -18,22 +19,18 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { Badge } from "@/components/Badge";
 import { ProgressBar } from "@/components/ProgressBar";
 import { AddModal } from "@/components/AddModal";
-import T from "@/constants/i18n";
 
 const PURPLE = "#8B5CF6";
 
 const PROJECT_TYPE_ICON: Record<Project["type"], string> = {
-  logo: "triangle",
-  web: "globe",
-  video: "film",
-  poster: "image",
-  social: "instagram",
-  other: "layers",
+  logo: "triangle", web: "globe", video: "film",
+  poster: "image", social: "instagram", other: "layers",
 };
 
 export default function AAMAScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t, formatCurrency } = useSettings();
   const { projects, addProject, deleteProject } = useApp();
   const [addVisible, setAddVisible] = useState(false);
 
@@ -49,17 +46,23 @@ export default function AAMAScreen() {
     s === "completed" ? "#22C55E" : s === "in_progress" ? PURPLE : s === "review" ? colors.accent : colors.mutedForeground;
 
   const statusLabel = (s: Project["status"]) =>
-    s === "completed" ? "Completed / Dhammaatay" :
-    s === "in_progress" ? "In Progress / Socda" :
-    s === "review" ? "Review / Dib u Eeg" : "Pending / Sugaya";
+    s === "completed" ? t.completed : s === "in_progress" ? t.inProgress : s === "review" ? t.update : t.pending;
 
-  const typeColor = (t: Project["type"]) => {
+  const typeColor = (tp: Project["type"]) => {
     const map: Record<Project["type"], string> = {
       logo: "#EC4899", web: "#22C55E", video: "#F59E0B",
       poster: "#8B5CF6", social: "#3B82F6", other: "#64748B",
     };
-    return map[t];
+    return map[tp];
   };
+
+  const serviceTypes: Array<{ type: Project["type"]; label: string }> = [
+    { type: "logo", label: t.logoDesign },
+    { type: "web", label: t.webDesign },
+    { type: "video", label: t.aiVideo },
+    { type: "poster", label: t.poster },
+    { type: "social", label: t.socialMedia },
+  ];
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -70,32 +73,29 @@ export default function AAMAScreen() {
           { paddingTop: topInset + 16, paddingBottom: bottomInset + 100 },
         ]}
       >
-        {/* Header */}
         <View style={styles.pageHeader}>
           <View style={[styles.iconBig, { backgroundColor: PURPLE + "22" }]}>
             <Feather name="layers" size={22} color={PURPLE} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.foreground }]}>{T.aamaTitle}</Text>
-            <Text style={[styles.sub, { color: colors.mutedForeground }]}>{T.aamaSub}</Text>
+            <Text style={[styles.title, { color: colors.foreground }]}>{t.aamaTitle}</Text>
+            <Text style={[styles.sub, { color: colors.mutedForeground }]}>{t.aamaSub}</Text>
           </View>
         </View>
 
-        {/* Stats */}
         <View style={styles.statsRow}>
-          <StatCard icon="zap" label={T.aamaActive} value={inProgress} color={PURPLE} />
+          <StatCard icon="zap" label={t.aamaActive} value={inProgress} color={PURPLE} />
           <View style={{ width: 10 }} />
-          <StatCard icon="clock" label={T.pending} value={pending} color={colors.accent} />
+          <StatCard icon="clock" label={t.pending} value={pending} color={colors.accent} />
           <View style={{ width: 10 }} />
-          <StatCard icon="check-circle" label={T.completed} value={completed} color="#22C55E" />
+          <StatCard icon="check-circle" label={t.completed} value={completed} color="#22C55E" />
         </View>
 
-        {/* Revenue Card */}
         <GlassCard style={{ marginBottom: 18 }}>
           <View style={styles.revenueRow}>
             <View>
-              <Text style={[styles.revLabel, { color: colors.mutedForeground }]}>{T.revenue}</Text>
-              <Text style={[styles.revValue, { color: PURPLE }]}>${totalRevenue.toLocaleString()}</Text>
+              <Text style={[styles.revLabel, { color: colors.mutedForeground }]}>{t.revenue}</Text>
+              <Text style={[styles.revValue, { color: PURPLE }]}>{formatCurrency(totalRevenue)}</Text>
             </View>
             <View style={[styles.revIcon, { backgroundColor: PURPLE + "22" }]}>
               <Feather name="dollar-sign" size={20} color={PURPLE} />
@@ -104,22 +104,15 @@ export default function AAMAScreen() {
           <View style={{ marginTop: 12 }}>
             <ProgressBar progress={completed / Math.max(1, projects.length)} color={PURPLE} />
             <Text style={[styles.revSub, { color: colors.mutedForeground }]}>
-              {completed} of {projects.length} {T.projects.split(" / ")[1] || "mashaariic"} {T.completed.split(" / ")[1] || "dhammaatay"}
+              {completed} / {projects.length} {t.projects} {t.completed.toLowerCase()}
             </Text>
           </View>
         </GlassCard>
 
-        {/* Services */}
-        <SectionHeader title={T.services} />
+        <SectionHeader title={t.services} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 18 }}>
           <View style={{ flexDirection: "row", gap: 10, paddingRight: 18 }}>
-            {[
-              { type: "logo" as Project["type"], label: T.logoDesign },
-              { type: "web" as Project["type"], label: T.webDesign },
-              { type: "video" as Project["type"], label: T.aiVideo },
-              { type: "poster" as Project["type"], label: T.poster },
-              { type: "social" as Project["type"], label: T.socialMedia },
-            ].map(item => {
+            {serviceTypes.map(item => {
               const count = projects.filter(p => p.type === item.type).length;
               const color = typeColor(item.type);
               return (
@@ -135,14 +128,10 @@ export default function AAMAScreen() {
           </View>
         </ScrollView>
 
-        {/* Projects */}
         <SectionHeader
-          title={T.projects}
-          onAction={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            setAddVisible(true);
-          }}
-          actionLabel={`+ ${T.newProject.split(" / ")[0]}`}
+          title={t.projects}
+          onAction={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setAddVisible(true); }}
+          actionLabel={`+ ${t.newProject}`}
         />
         <View style={{ gap: 10 }}>
           {projects.map(p => (
@@ -154,7 +143,7 @@ export default function AAMAScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.projTitle, { color: colors.foreground }]}>{p.title}</Text>
                   <Text style={[styles.projClient, { color: colors.mutedForeground }]}>{p.client}</Text>
-                  <Text style={[styles.projAmount, { color: PURPLE }]}>${p.amount.toLocaleString()}</Text>
+                  <Text style={[styles.projAmount, { color: PURPLE }]}>{formatCurrency(p.amount)}</Text>
                 </View>
                 <View style={{ gap: 6, alignItems: "flex-end" }}>
                   <Badge label={statusLabel(p.status)} color={statusColor(p.status)} />
@@ -170,7 +159,7 @@ export default function AAMAScreen() {
             <GlassCard>
               <View style={styles.empty}>
                 <Feather name="layers" size={28} color={colors.mutedForeground} />
-                <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{T.noProjects}</Text>
+                <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{t.noProjects}</Text>
               </View>
             </GlassCard>
           )}
@@ -179,18 +168,16 @@ export default function AAMAScreen() {
 
       <AddModal
         visible={addVisible}
-        title={T.newProject}
+        title={t.newProject}
         fields={[
-          { key: "title", label: T.projectTitle },
-          { key: "client", label: T.clientNameP },
-          { key: "amount", label: T.amount, numeric: true },
-          { key: "dueDate", label: T.dueDate },
+          { key: "title", label: t.projectTitle },
+          { key: "client", label: t.clientNameP },
+          { key: "amount", label: `${t.amount} (USD)`, numeric: true },
+          { key: "dueDate", label: t.dueDate },
         ]}
         onClose={() => setAddVisible(false)}
         onSubmit={v => {
-          if (v.title?.trim()) {
-            addProject({ title: v.title.trim(), client: v.client ?? "Unknown", type: "other", status: "pending", amount: Number(v.amount) || 0, dueDate: v.dueDate ?? "" });
-          }
+          if (v.title?.trim()) addProject({ title: v.title.trim(), client: v.client ?? "Unknown", type: "other", status: "pending", amount: Number(v.amount) || 0, dueDate: v.dueDate ?? "" });
         }}
       />
     </View>
@@ -207,7 +194,7 @@ const styles = StyleSheet.create({
   statsRow: { flexDirection: "row", marginBottom: 18 },
   revenueRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   revLabel: { fontSize: 12, fontFamily: "Inter_500Medium" },
-  revValue: { fontSize: 28, fontFamily: "Inter_700Bold", letterSpacing: -1 },
+  revValue: { fontSize: 26, fontFamily: "Inter_700Bold", letterSpacing: -1 },
   revIcon: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   revSub: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 6 },
   serviceChip: { borderRadius: 14, borderWidth: 1, padding: 14, alignItems: "center", gap: 6, minWidth: 90 },
