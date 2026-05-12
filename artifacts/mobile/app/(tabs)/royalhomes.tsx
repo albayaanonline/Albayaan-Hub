@@ -17,13 +17,14 @@ import { StatCard } from "@/components/StatCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Badge } from "@/components/Badge";
 import { AddModal } from "@/components/AddModal";
+import T from "@/constants/i18n";
 
 const GOLD = "#F59E0B";
 
 export default function RoyalHomesScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { properties, leads, addProperty, deleteProperty, updateProperty, addLead, deleteLead, updateLead } = useApp();
+  const { properties, leads, addProperty, deleteProperty, addLead, deleteLead } = useApp();
   const [addPropVisible, setAddPropVisible] = useState(false);
   const [addLeadVisible, setAddLeadVisible] = useState(false);
 
@@ -37,8 +38,18 @@ export default function RoyalHomesScreen() {
   const propStatusColor = (s: Property["status"]) =>
     s === "available" ? "#22C55E" : s === "sold" ? GOLD : s === "rented" ? "#8B5CF6" : colors.mutedForeground;
 
+  const propStatusLabel = (s: Property["status"]) =>
+    s === "available" ? "Available / La Heli Karo" :
+    s === "sold" ? "Sold / La Iibiyay" :
+    s === "rented" ? "Rented / Loo Kirayay" : "Pending / Sugaya";
+
   const leadStatusColor = (s: Lead["status"]) =>
     s === "new" ? "#22C55E" : s === "contacted" ? GOLD : s === "viewing" ? "#8B5CF6" : colors.mutedForeground;
+
+  const leadStatusLabel = (s: Lead["status"]) =>
+    s === "new" ? "New / Cusub" :
+    s === "contacted" ? "Contacted / La Xiriiray" :
+    s === "viewing" ? "Viewing / Araya" : "Closed / Xidmay";
 
   const formatPrice = (n: number) =>
     n >= 1000000 ? `${(n / 1000000).toFixed(1)}M SAR` : `${(n / 1000).toFixed(0)}K SAR`;
@@ -58,27 +69,27 @@ export default function RoyalHomesScreen() {
             <Feather name="home" size={22} color={GOLD} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.title, { color: colors.foreground }]}>Royal Homes</Text>
-            <Text style={[styles.sub, { color: colors.mutedForeground }]}>Real estate business</Text>
+            <Text style={[styles.title, { color: colors.foreground }]}>{T.realEstateTitle}</Text>
+            <Text style={[styles.sub, { color: colors.mutedForeground }]}>{T.realEstateSub}</Text>
           </View>
         </View>
 
         {/* Stats */}
         <View style={styles.statsRow}>
-          <StatCard icon="home" label="Available" value={available} color={GOLD} />
+          <StatCard icon="home" label={T.available} value={available} color={GOLD} />
           <View style={{ width: 10 }} />
-          <StatCard icon="check-circle" label="Sold" value={sold} color="#22C55E" />
+          <StatCard icon="check-circle" label={T.sold} value={sold} color="#22C55E" />
           <View style={{ width: 10 }} />
-          <StatCard icon="users" label="New Leads" value={newLeads} color="#8B5CF6" />
+          <StatCard icon="users" label={T.newLeads} value={newLeads} color="#8B5CF6" />
         </View>
 
         {/* Quick Actions */}
         <View style={styles.actionsRow}>
           {[
-            { icon: "plus-circle", label: "Add Property", color: GOLD, action: () => setAddPropVisible(true) },
-            { icon: "user-plus", label: "Add Lead", color: "#8B5CF6", action: () => setAddLeadVisible(true) },
-            { icon: "share-2", label: "Social Post", color: "#EC4899", action: () => {} },
-            { icon: "map-pin", label: "Property Visit", color: "#22C55E", action: () => {} },
+            { icon: "plus-circle", label: `${T.addProperty.split(" / ")[0]}\n${T.addProperty.split(" / ")[1]}`, color: GOLD, action: () => setAddPropVisible(true) },
+            { icon: "user-plus", label: `${T.addLead.split(" / ")[0]}\n${T.addLead.split(" / ")[1]}`, color: "#8B5CF6", action: () => setAddLeadVisible(true) },
+            { icon: "share-2", label: `${T.socialPost.split(" / ")[0]}\n${T.socialPost.split(" / ")[1]}`, color: "#EC4899", action: () => {} },
+            { icon: "map-pin", label: `${T.propertyVisit.split(" / ")[0]}\n${T.propertyVisit.split(" / ")[1]}`, color: "#22C55E", action: () => {} },
           ].map(item => (
             <Pressable
               key={item.label}
@@ -95,9 +106,9 @@ export default function RoyalHomesScreen() {
 
         {/* Properties */}
         <SectionHeader
-          title="Properties"
+          title={`${T.properties}`}
           onAction={() => setAddPropVisible(true)}
-          actionLabel="+ Add"
+          actionLabel={`+ ${T.add.split(" / ")[0]}`}
         />
         <View style={{ gap: 10, marginBottom: 18 }}>
           {properties.map(p => (
@@ -112,7 +123,7 @@ export default function RoyalHomesScreen() {
                   <Text style={[styles.propPrice, { color: GOLD }]}>{formatPrice(p.price)}</Text>
                 </View>
                 <View style={{ gap: 6, alignItems: "flex-end" }}>
-                  <Badge label={p.status} color={propStatusColor(p.status)} />
+                  <Badge label={propStatusLabel(p.status)} color={propStatusColor(p.status)} />
                   <Badge label={p.type} color={colors.mutedForeground} />
                 </View>
                 <Pressable onPress={() => deleteProperty(p.id)} hitSlop={8} style={{ marginLeft: 8 }}>
@@ -125,7 +136,7 @@ export default function RoyalHomesScreen() {
             <GlassCard>
               <View style={styles.empty}>
                 <Feather name="home" size={28} color={colors.mutedForeground} />
-                <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No properties yet</Text>
+                <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{T.noProperties}</Text>
               </View>
             </GlassCard>
           )}
@@ -133,9 +144,9 @@ export default function RoyalHomesScreen() {
 
         {/* Leads */}
         <SectionHeader
-          title="Leads Tracker"
+          title={`Leads Tracker / ${T.leads}`}
           onAction={() => setAddLeadVisible(true)}
-          actionLabel="+ Add"
+          actionLabel={`+ ${T.add.split(" / ")[0]}`}
         />
         <View style={{ gap: 10 }}>
           {leads.map(l => (
@@ -148,7 +159,7 @@ export default function RoyalHomesScreen() {
                   <Text style={[styles.leadName, { color: colors.foreground }]}>{l.name}</Text>
                   <Text style={[styles.leadInterest, { color: colors.mutedForeground }]}>{l.interest}</Text>
                 </View>
-                <Badge label={l.status} color={leadStatusColor(l.status)} />
+                <Badge label={leadStatusLabel(l.status)} color={leadStatusColor(l.status)} />
                 <Pressable onPress={() => deleteLead(l.id)} hitSlop={8} style={{ marginLeft: 8 }}>
                   <Feather name="trash-2" size={14} color={colors.mutedForeground} />
                 </Pressable>
@@ -159,7 +170,7 @@ export default function RoyalHomesScreen() {
             <GlassCard>
               <View style={styles.empty}>
                 <Feather name="users" size={28} color={colors.mutedForeground} />
-                <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>No leads yet</Text>
+                <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>{T.noLeads}</Text>
               </View>
             </GlassCard>
           )}
@@ -168,11 +179,11 @@ export default function RoyalHomesScreen() {
 
       <AddModal
         visible={addPropVisible}
-        title="Add Property"
+        title={T.addProperty}
         fields={[
-          { key: "title", label: "Property Name" },
-          { key: "location", label: "Location" },
-          { key: "price", label: "Price (SAR)", numeric: true },
+          { key: "title", label: T.propertyName },
+          { key: "location", label: T.location },
+          { key: "price", label: `${T.price} (SAR)`, numeric: true },
         ]}
         onClose={() => setAddPropVisible(false)}
         onSubmit={v => {
@@ -183,11 +194,11 @@ export default function RoyalHomesScreen() {
       />
       <AddModal
         visible={addLeadVisible}
-        title="Add Lead"
+        title={T.addLead}
         fields={[
-          { key: "name", label: "Client Name" },
-          { key: "phone", label: "Phone" },
-          { key: "interest", label: "Interested In" },
+          { key: "name", label: T.clientName },
+          { key: "phone", label: T.phone },
+          { key: "interest", label: T.interestedIn },
         ]}
         onClose={() => setAddLeadVisible(false)}
         onSubmit={v => {
@@ -211,7 +222,7 @@ const styles = StyleSheet.create({
   actionsRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 18 },
   actionCard: { width: "47%", borderRadius: 14, borderWidth: 1, padding: 14, gap: 10 },
   actionIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  actionLabel: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  actionLabel: { fontSize: 12, fontFamily: "Inter_500Medium", lineHeight: 18 },
   propRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   propIcon: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   propTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
@@ -223,5 +234,5 @@ const styles = StyleSheet.create({
   leadName: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   leadInterest: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
   empty: { alignItems: "center", paddingVertical: 24, gap: 8 },
-  emptyText: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  emptyText: { fontSize: 14, fontFamily: "Inter_400Regular", textAlign: "center" },
 });

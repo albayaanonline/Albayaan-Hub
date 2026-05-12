@@ -12,9 +12,22 @@ export interface Task {
 export interface Student {
   id: string;
   name: string;
+  nickname: string;
   phone: string;
-  status: "active" | "inactive" | "pending";
-  paymentStatus: "paid" | "unpaid" | "partial";
+  whatsapp: string;
+  day: string;
+  time: string;
+  date: string;
+  subject: string;
+  teacher: string;
+  status: "active" | "pending" | "stopped";
+  device: string;
+  paymentType: "monthly" | "daily";
+  paymentStatus: "paid" | "unpaid";
+  monthly: string;
+  daily: string;
+  classStarted: string;
+  notes: string;
   joinedAt: string;
 }
 
@@ -101,7 +114,6 @@ interface AppState {
 }
 
 const uid = () => Date.now().toString() + Math.random().toString(36).substr(2, 9);
-
 const todayStr = () => new Date().toISOString().split("T")[0];
 
 const defaultHabitLog = (): HabitLog => ({
@@ -122,16 +134,97 @@ const defaultHabitLog = (): HabitLog => ({
 });
 
 const defaultGoals: Goal[] = [
-  { id: "g1", title: "Monthly Students", progress: 24, target: 50, unit: "students", category: "college" },
-  { id: "g2", title: "Properties Listed", progress: 8, target: 20, unit: "props", category: "royalhomes" },
-  { id: "g3", title: "Projects Completed", progress: 5, target: 15, unit: "projects", category: "aama" },
-  { id: "g4", title: "Quran Hizb", progress: 10, target: 60, unit: "hizb", category: "personal" },
+  { id: "g1", title: "Monthly Students / Ardayda Bishiiba", progress: 24, target: 50, unit: "students", category: "college" },
+  { id: "g2", title: "Properties Listed / Hantida", progress: 8, target: 20, unit: "props", category: "royalhomes" },
+  { id: "g3", title: "Projects Completed / Mashaariic", progress: 5, target: 15, unit: "projects", category: "aama" },
+  { id: "g4", title: "Quran Hizb / Quraanka", progress: 10, target: 60, unit: "hizb", category: "personal" },
 ];
 
+const blankStudent = (overrides: Partial<Student> = {}): Omit<Student, "id" | "joinedAt"> => ({
+  name: "",
+  nickname: "",
+  phone: "",
+  whatsapp: "",
+  day: "Mon",
+  time: "",
+  date: todayStr(),
+  subject: "English",
+  teacher: "",
+  status: "active",
+  device: "Android",
+  paymentType: "monthly",
+  paymentStatus: "unpaid",
+  monthly: "",
+  daily: "",
+  classStarted: todayStr(),
+  notes: "",
+  ...overrides,
+});
+
 const defaultStudents: Student[] = [
-  { id: "s1", name: "Fatima Al-Hassan", phone: "+966501234567", status: "active", paymentStatus: "paid", joinedAt: "2024-01-15" },
-  { id: "s2", name: "Omar Abdullah", phone: "+966509876543", status: "active", paymentStatus: "unpaid", joinedAt: "2024-02-01" },
-  { id: "s3", name: "Aisha Mohammed", phone: "+966505551234", status: "pending", paymentStatus: "partial", joinedAt: "2024-03-10" },
+  {
+    id: "s1",
+    name: "Fatima Al-Hassan",
+    nickname: "Fatima",
+    phone: "+252615001234",
+    whatsapp: "+252615001234",
+    day: "Mon",
+    time: "09:00 AM",
+    date: "2024-01-15",
+    subject: "Qur'an",
+    teacher: "Ustaz Ahmed",
+    status: "active",
+    device: "Android",
+    paymentType: "monthly",
+    paymentStatus: "paid",
+    monthly: "50",
+    daily: "",
+    classStarted: "2024-01-15",
+    notes: "Very dedicated student",
+    joinedAt: "2024-01-15",
+  },
+  {
+    id: "s2",
+    name: "Omar Abdullah",
+    nickname: "Omar",
+    phone: "+252619876543",
+    whatsapp: "+252619876543",
+    day: "Tue",
+    time: "10:00 AM",
+    date: "2024-02-01",
+    subject: "English",
+    teacher: "Ms. Hodan",
+    status: "active",
+    device: "iPhone",
+    paymentType: "monthly",
+    paymentStatus: "unpaid",
+    monthly: "50",
+    daily: "",
+    classStarted: "2024-02-01",
+    notes: "",
+    joinedAt: "2024-02-01",
+  },
+  {
+    id: "s3",
+    name: "Aisha Mohammed",
+    nickname: "Aisha",
+    phone: "+252615551234",
+    whatsapp: "+252615551234",
+    day: "Wed",
+    time: "11:00 AM",
+    date: "2024-03-10",
+    subject: "Arabic",
+    teacher: "Ustaz Ahmed",
+    status: "pending",
+    device: "Laptop",
+    paymentType: "daily",
+    paymentStatus: "paid",
+    monthly: "",
+    daily: "3",
+    classStarted: "2024-03-10",
+    notes: "Needs extra help",
+    joinedAt: "2024-03-10",
+  },
 ];
 
 const defaultProperties: Property[] = [
@@ -151,11 +244,11 @@ const defaultProjects: Project[] = [
 ];
 
 const defaultTasks: Task[] = [
-  { id: "t1", title: "Teach morning Quran session", done: false, category: "college", createdAt: new Date().toISOString() },
-  { id: "t2", title: "Follow up with Al-Nakheel lead", done: false, category: "royalhomes", createdAt: new Date().toISOString() },
-  { id: "t3", title: "Send logo draft to TechCo", done: true, category: "aama", createdAt: new Date().toISOString() },
-  { id: "t4", title: "Read Quran - 5 pages", done: false, category: "personal", createdAt: new Date().toISOString() },
-  { id: "t5", title: "Review student payments", done: false, category: "college", createdAt: new Date().toISOString() },
+  { id: "t1", title: "Teach morning Qur'an session / Fasalka Quraanka", done: false, category: "college", createdAt: new Date().toISOString() },
+  { id: "t2", title: "Follow up with Al-Nakheel lead / Xiriir Macaamiil", done: false, category: "royalhomes", createdAt: new Date().toISOString() },
+  { id: "t3", title: "Send logo draft to TechCo / Dir Astaan", done: true, category: "aama", createdAt: new Date().toISOString() },
+  { id: "t4", title: "Read Quran - 5 pages / Akri Quraan 5 Bog", done: false, category: "personal", createdAt: new Date().toISOString() },
+  { id: "t5", title: "Review student payments / Dib u Eeg Lacagaha", done: false, category: "college", createdAt: new Date().toISOString() },
 ];
 
 const AppContext = createContext<AppState | null>(null);
@@ -173,7 +266,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        const raw = await AsyncStorage.getItem("albayaan_state");
+        const raw = await AsyncStorage.getItem("albayaan_state_v2");
         if (raw) {
           const saved = JSON.parse(raw);
           if (saved.tasks) setTasks(saved.tasks);
@@ -184,11 +277,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (saved.goals) setGoals(saved.goals);
           if (saved.habitLog) {
             const log: HabitLog = saved.habitLog;
-            if (log.date !== todayStr()) {
-              setHabitLog(defaultHabitLog());
-            } else {
-              setHabitLog(log);
-            }
+            setHabitLog(log.date !== todayStr() ? defaultHabitLog() : log);
           }
         }
       } catch (_) {}
@@ -198,7 +287,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const persist = useCallback(async (state: object) => {
     try {
-      await AsyncStorage.setItem("albayaan_state", JSON.stringify(state));
+      await AsyncStorage.setItem("albayaan_state_v2", JSON.stringify(state));
     } catch (_) {}
   }, []);
 
@@ -210,11 +299,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addTask = useCallback((task: Omit<Task, "id" | "createdAt">) => {
     setTasks(prev => [{ ...task, id: uid(), createdAt: new Date().toISOString() }, ...prev]);
   }, []);
-
   const toggleTask = useCallback((id: string) => {
     setTasks(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t));
   }, []);
-
   const deleteTask = useCallback((id: string) => {
     setTasks(prev => prev.filter(t => t.id !== id));
   }, []);
@@ -222,35 +309,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addStudent = useCallback((s: Omit<Student, "id" | "joinedAt">) => {
     setStudents(prev => [{ ...s, id: uid(), joinedAt: new Date().toISOString().split("T")[0] }, ...prev]);
   }, []);
-
   const updateStudent = useCallback((id: string, updates: Partial<Student>) => {
     setStudents(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
   }, []);
-
   const deleteStudent = useCallback((id: string) => {
     setStudents(prev => prev.filter(s => s.id !== id));
   }, []);
 
   const addProperty = useCallback((p: Omit<Property, "id" | "addedAt">) => {
-    setProperties(prev => [{ ...p, id: uid(), addedAt: new Date().toISOString().split("T")[0] }, ...prev]);
+    setProperties(prev => [{ ...p, id: uid(), addedAt: todayStr() }, ...prev]);
   }, []);
-
   const updateProperty = useCallback((id: string, updates: Partial<Property>) => {
     setProperties(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
   }, []);
-
   const deleteProperty = useCallback((id: string) => {
     setProperties(prev => prev.filter(p => p.id !== id));
   }, []);
 
   const addLead = useCallback((l: Omit<Lead, "id" | "addedAt">) => {
-    setLeads(prev => [{ ...l, id: uid(), addedAt: new Date().toISOString().split("T")[0] }, ...prev]);
+    setLeads(prev => [{ ...l, id: uid(), addedAt: todayStr() }, ...prev]);
   }, []);
-
   const updateLead = useCallback((id: string, updates: Partial<Lead>) => {
     setLeads(prev => prev.map(l => l.id === id ? { ...l, ...updates } : l));
   }, []);
-
   const deleteLead = useCallback((id: string) => {
     setLeads(prev => prev.filter(l => l.id !== id));
   }, []);
@@ -258,11 +339,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const addProject = useCallback((p: Omit<Project, "id">) => {
     setProjects(prev => [{ ...p, id: uid() }, ...prev]);
   }, []);
-
   const updateProject = useCallback((id: string, updates: Partial<Project>) => {
     setProjects(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
   }, []);
-
   const deleteProject = useCallback((id: string) => {
     setProjects(prev => prev.filter(p => p.id !== id));
   }, []);
@@ -273,11 +352,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prayers: prev.prayers.map(p => p.name === name ? { ...p, done: !p.done } : p),
     }));
   }, []);
-
   const updateHabit = useCallback((updates: Partial<HabitLog>) => {
     setHabitLog(prev => ({ ...prev, ...updates }));
   }, []);
-
   const updateGoal = useCallback((id: string, progress: number) => {
     setGoals(prev => prev.map(g => g.id === id ? { ...g, progress } : g));
   }, []);
@@ -304,3 +381,5 @@ export function useApp() {
   if (!ctx) throw new Error("useApp must be inside AppProvider");
   return ctx;
 }
+
+export { blankStudent };
