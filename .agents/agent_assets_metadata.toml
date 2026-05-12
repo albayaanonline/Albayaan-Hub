@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "bPSMFXmtEb41dB2TsLHAb"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "albayaan app icon"

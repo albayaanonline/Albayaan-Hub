@@ -1,0 +1,131 @@
+import { BlurView } from "expo-blur";
+import { isLiquidGlassAvailable } from "expo-glass-effect";
+import { Tabs } from "expo-router";
+import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
+import { SymbolView } from "expo-symbols";
+import { Feather } from "@expo/vector-icons";
+import React from "react";
+import { Platform, StyleSheet, View, useColorScheme } from "react-native";
+
+import { useColors } from "@/hooks/useColors";
+
+function NativeTabLayout() {
+  return (
+    <NativeTabs>
+      <NativeTabs.Trigger name="index">
+        <Icon sf={{ default: "house", selected: "house.fill" }} />
+        <Label>Home</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="college">
+        <Icon sf={{ default: "book", selected: "book.fill" }} />
+        <Label>College</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="royalhomes">
+        <Icon sf={{ default: "house.lodge", selected: "house.lodge.fill" }} />
+        <Label>Real Estate</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="aama">
+        <Icon sf={{ default: "paintpalette", selected: "paintpalette.fill" }} />
+        <Label>AAMA</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="personal">
+        <Icon sf={{ default: "person", selected: "person.fill" }} />
+        <Label>Personal</Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
+}
+
+function ClassicTabLayout() {
+  const colors = useColors();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const isIOS = Platform.OS === "ios";
+  const isWeb = Platform.OS === "web";
+
+  const tabIcon = (name: string, color: string, iosSF?: string) =>
+    isIOS && iosSF ? (
+      <SymbolView name={iosSF as any} tintColor={color} size={24} />
+    ) : (
+      <Feather name={name as any} size={22} color={color} />
+    );
+
+  return (
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.mutedForeground,
+        headerShown: false,
+        tabBarStyle: {
+          position: "absolute",
+          backgroundColor: isIOS ? "transparent" : colors.background,
+          borderTopWidth: isWeb ? 1 : 0,
+          borderTopColor: colors.border,
+          elevation: 0,
+          ...(isWeb ? { height: 84 } : {}),
+        },
+        tabBarBackground: () =>
+          isIOS ? (
+            <BlurView
+              intensity={100}
+              tint={isDark ? "dark" : "light"}
+              style={StyleSheet.absoluteFill}
+            />
+          ) : isWeb ? (
+            <View
+              style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]}
+            />
+          ) : null,
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontFamily: "Inter_500Medium",
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "Home",
+          tabBarIcon: ({ color }) => tabIcon("home", color, "house"),
+        }}
+      />
+      <Tabs.Screen
+        name="college"
+        options={{
+          title: "College",
+          tabBarIcon: ({ color }) => tabIcon("book-open", color, "book"),
+        }}
+      />
+      <Tabs.Screen
+        name="royalhomes"
+        options={{
+          title: "Real Estate",
+          tabBarIcon: ({ color }) => tabIcon("home", color, "house.lodge"),
+        }}
+      />
+      <Tabs.Screen
+        name="aama"
+        options={{
+          title: "AAMA",
+          tabBarIcon: ({ color }) => tabIcon("layers", color, "paintpalette"),
+        }}
+      />
+      <Tabs.Screen
+        name="personal"
+        options={{
+          title: "Personal",
+          tabBarIcon: ({ color }) => tabIcon("user", color, "person"),
+        }}
+      />
+    </Tabs>
+  );
+}
+
+export default function TabLayout() {
+  if (isLiquidGlassAvailable()) {
+    return <NativeTabLayout />;
+  }
+  return <ClassicTabLayout />;
+}
+
+const styles = StyleSheet.create({});
