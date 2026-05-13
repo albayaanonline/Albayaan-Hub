@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/context/AppContext";
 import { SettingsProvider } from "@/context/SettingsContext";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -51,9 +52,10 @@ export default function RootLayout() {
         <SettingsProvider>
           <QueryClientProvider client={queryClient}>
             <AppProvider>
-              <GestureHandlerRootView>
+              <GestureHandlerRootView style={{ flex: 1 }}>
                 <KeyboardProvider>
                   <RootLayoutNav />
+                  <FloatingWhatsApp />
                 </KeyboardProvider>
               </GestureHandlerRootView>
             </AppProvider>
