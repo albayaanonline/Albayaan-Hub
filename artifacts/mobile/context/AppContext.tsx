@@ -85,6 +85,44 @@ export interface Goal {
   category: "college" | "royalhomes" | "aama" | "personal";
 }
 
+export interface Reminder {
+  id: string;
+  title: string;
+  time: string;
+  repeatType: "none" | "daily" | "weekly" | "monthly";
+  priority: "high" | "medium" | "low";
+  category: string;
+  enabled: boolean;
+  completed: boolean;
+  snoozedUntil?: string;
+  createdAt: string;
+}
+
+export interface SmartGoal {
+  id: string;
+  title: string;
+  period: "daily" | "weekly" | "monthly";
+  progress: number;
+  target: number;
+  unit: string;
+  category: "college" | "royalhomes" | "aama" | "personal" | "general";
+  priority: "high" | "medium" | "low";
+  notes: string;
+  deadline: string;
+  completed: boolean;
+}
+
+export interface PlanItem {
+  id: string;
+  title: string;
+  note: string;
+  section: "today" | "tomorrow" | "week" | "month";
+  done: boolean;
+  deadline: string;
+  priority: "high" | "medium" | "low";
+  createdAt: string;
+}
+
 export interface AttendanceRecord {
   id: string;
   studentId: string;
@@ -130,6 +168,21 @@ interface AppState {
   markAttendance: (records: Array<{ studentId: string; present: boolean; note?: string }>, date: string) => void;
   getStudentAttendance: (studentId: string) => AttendanceStats;
   getSessionDates: () => string[];
+  reminders: Reminder[];
+  smartGoals: SmartGoal[];
+  planItems: PlanItem[];
+  addReminder: (r: Omit<Reminder, "id" | "createdAt">) => void;
+  updateReminder: (id: string, updates: Partial<Reminder>) => void;
+  deleteReminder: (id: string) => void;
+  snoozeReminder: (id: string, minutes: number) => void;
+  completeReminder: (id: string) => void;
+  addSmartGoal: (g: Omit<SmartGoal, "id">) => void;
+  updateSmartGoal: (id: string, updates: Partial<SmartGoal>) => void;
+  deleteSmartGoal: (id: string) => void;
+  addPlanItem: (p: Omit<PlanItem, "id" | "createdAt">) => void;
+  updatePlanItem: (id: string, updates: Partial<PlanItem>) => void;
+  deletePlanItem: (id: string) => void;
+  togglePlanItem: (id: string) => void;
 }
 
 const uid = () => Date.now().toString() + Math.random().toString(36).substr(2, 9);
@@ -157,6 +210,31 @@ const defaultGoals: Goal[] = [
   { id: "g2", title: "Properties Listed / Hantida", progress: 8, target: 20, unit: "props", category: "royalhomes" },
   { id: "g3", title: "Projects Completed / Mashaariic", progress: 5, target: 15, unit: "projects", category: "aama" },
   { id: "g4", title: "Quran Hizb / Quraanka", progress: 10, target: 60, unit: "hizb", category: "personal" },
+];
+
+const defaultReminders: Reminder[] = [
+  { id: "r1", title: "Fajr Prayer", time: "05:00", repeatType: "daily", priority: "high", category: "Prayer", enabled: true, completed: false, createdAt: new Date().toISOString() },
+  { id: "r2", title: "Morning Students Class", time: "09:00", repeatType: "daily", priority: "high", category: "College", enabled: true, completed: false, createdAt: new Date().toISOString() },
+  { id: "r3", title: "Upload Social Media Posts", time: "12:00", repeatType: "daily", priority: "medium", category: "AAMA", enabled: true, completed: false, createdAt: new Date().toISOString() },
+  { id: "r4", title: "Client Follow-up Calls", time: "15:00", repeatType: "weekly", priority: "medium", category: "Real Estate", enabled: true, completed: false, createdAt: new Date().toISOString() },
+  { id: "r5", title: "Coding Study Session", time: "20:00", repeatType: "daily", priority: "low", category: "Personal", enabled: true, completed: false, createdAt: new Date().toISOString() },
+  { id: "r6", title: "English Lesson Practice", time: "21:00", repeatType: "daily", priority: "low", category: "Personal", enabled: true, completed: false, createdAt: new Date().toISOString() },
+];
+
+const defaultSmartGoals: SmartGoal[] = [
+  { id: "sg1", title: "Enroll 5 new students", period: "monthly", progress: 2, target: 5, unit: "students", category: "college", priority: "high", notes: "", deadline: "", completed: false },
+  { id: "sg2", title: "Post 7 reels this week", period: "weekly", progress: 3, target: 7, unit: "reels", category: "aama", priority: "medium", notes: "", deadline: "", completed: false },
+  { id: "sg3", title: "Read Quran 5 pages today", period: "daily", progress: 2, target: 5, unit: "pages", category: "personal", priority: "high", notes: "", deadline: "", completed: false },
+  { id: "sg4", title: "Follow up 10 leads this month", period: "monthly", progress: 4, target: 10, unit: "leads", category: "royalhomes", priority: "medium", notes: "", deadline: "", completed: false },
+  { id: "sg5", title: "Exercise 30 min today", period: "daily", progress: 0, target: 30, unit: "min", category: "personal", priority: "low", notes: "", deadline: "", completed: false },
+];
+
+const defaultPlanItems: PlanItem[] = [
+  { id: "pi1", title: "Review student payment list", note: "", section: "today", done: false, deadline: "", priority: "high", createdAt: new Date().toISOString() },
+  { id: "pi2", title: "Send invoice to client", note: "", section: "today", done: false, deadline: "", priority: "medium", createdAt: new Date().toISOString() },
+  { id: "pi3", title: "Prepare Quran lesson plan", note: "Include tajweed exercises", section: "tomorrow", done: false, deadline: "", priority: "high", createdAt: new Date().toISOString() },
+  { id: "pi4", title: "Call 5 property leads", note: "", section: "week", done: false, deadline: "", priority: "medium", createdAt: new Date().toISOString() },
+  { id: "pi5", title: "Launch new marketing campaign", note: "Design + schedule posts", section: "month", done: false, deadline: "", priority: "high", createdAt: new Date().toISOString() },
 ];
 
 const blankStudent = (overrides: Partial<Student> = {}): Omit<Student, "id" | "joinedAt"> => ({
@@ -281,6 +359,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [habitLog, setHabitLog] = useState<HabitLog>(defaultHabitLog());
   const [goals, setGoals] = useState<Goal[]>(defaultGoals);
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
+  const [reminders, setReminders] = useState<Reminder[]>(defaultReminders);
+  const [smartGoals, setSmartGoals] = useState<SmartGoal[]>(defaultSmartGoals);
+  const [planItems, setPlanItems] = useState<PlanItem[]>(defaultPlanItems);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -296,6 +377,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (saved.projects) setProjects(saved.projects);
           if (saved.goals) setGoals(saved.goals);
           if (saved.attendance) setAttendance(saved.attendance);
+          if (saved.reminders) setReminders(saved.reminders);
+          if (saved.smartGoals) setSmartGoals(saved.smartGoals);
+          if (saved.planItems) setPlanItems(saved.planItems);
           if (saved.habitLog) {
             const log: HabitLog = saved.habitLog;
             setHabitLog(log.date !== todayStr() ? defaultHabitLog() : log);
@@ -314,8 +398,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    persist({ tasks, students, properties, leads, projects, goals, habitLog, attendance });
-  }, [tasks, students, properties, leads, projects, goals, habitLog, attendance, loaded, persist]);
+    persist({ tasks, students, properties, leads, projects, goals, habitLog, attendance, reminders, smartGoals, planItems });
+  }, [tasks, students, properties, leads, projects, goals, habitLog, attendance, reminders, smartGoals, planItems, loaded, persist]);
 
   const addTask = useCallback((task: Omit<Task, "id" | "createdAt">) => {
     setTasks(prev => [{ ...task, id: uid(), createdAt: new Date().toISOString() }, ...prev]);
@@ -380,6 +464,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setGoals(prev => prev.map(g => g.id === id ? { ...g, progress } : g));
   }, []);
 
+  const addReminder = useCallback((r: Omit<Reminder, "id" | "createdAt">) => {
+    setReminders(prev => [{ ...r, id: uid(), createdAt: new Date().toISOString() }, ...prev]);
+  }, []);
+  const updateReminder = useCallback((id: string, updates: Partial<Reminder>) => {
+    setReminders(prev => prev.map(r => r.id === id ? { ...r, ...updates } : r));
+  }, []);
+  const deleteReminder = useCallback((id: string) => {
+    setReminders(prev => prev.filter(r => r.id !== id));
+  }, []);
+  const snoozeReminder = useCallback((id: string, minutes: number) => {
+    const until = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+    setReminders(prev => prev.map(r => r.id === id ? { ...r, snoozedUntil: until } : r));
+  }, []);
+  const completeReminder = useCallback((id: string) => {
+    setReminders(prev => prev.map(r => r.id === id ? { ...r, completed: true } : r));
+  }, []);
+
+  const addSmartGoal = useCallback((g: Omit<SmartGoal, "id">) => {
+    setSmartGoals(prev => [{ ...g, id: uid() }, ...prev]);
+  }, []);
+  const updateSmartGoal = useCallback((id: string, updates: Partial<SmartGoal>) => {
+    setSmartGoals(prev => prev.map(g => g.id === id ? { ...g, ...updates } : g));
+  }, []);
+  const deleteSmartGoal = useCallback((id: string) => {
+    setSmartGoals(prev => prev.filter(g => g.id !== id));
+  }, []);
+
+  const addPlanItem = useCallback((p: Omit<PlanItem, "id" | "createdAt">) => {
+    setPlanItems(prev => [{ ...p, id: uid(), createdAt: new Date().toISOString() }, ...prev]);
+  }, []);
+  const updatePlanItem = useCallback((id: string, updates: Partial<PlanItem>) => {
+    setPlanItems(prev => prev.map(p => p.id === id ? { ...p, ...updates } : p));
+  }, []);
+  const deletePlanItem = useCallback((id: string) => {
+    setPlanItems(prev => prev.filter(p => p.id !== id));
+  }, []);
+  const togglePlanItem = useCallback((id: string) => {
+    setPlanItems(prev => prev.map(p => p.id === id ? { ...p, done: !p.done } : p));
+  }, []);
+
   const markAttendance = useCallback((
     records: Array<{ studentId: string; present: boolean; note?: string }>,
     date: string
@@ -416,6 +540,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider value={{
       tasks, students, properties, leads, projects, habitLog, goals, attendance,
+      reminders, smartGoals, planItems,
       addTask, toggleTask, deleteTask,
       addStudent, updateStudent, deleteStudent,
       addProperty, updateProperty, deleteProperty,
@@ -423,6 +548,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addProject, updateProject, deleteProject,
       togglePrayer, updateHabit, updateGoal,
       markAttendance, getStudentAttendance, getSessionDates,
+      addReminder, updateReminder, deleteReminder, snoozeReminder, completeReminder,
+      addSmartGoal, updateSmartGoal, deleteSmartGoal,
+      addPlanItem, updatePlanItem, deletePlanItem, togglePlanItem,
     }}>
       {children}
     </AppContext.Provider>

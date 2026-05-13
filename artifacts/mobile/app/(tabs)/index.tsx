@@ -14,6 +14,7 @@ import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
 import { useSettings } from "@/context/SettingsContext";
 import { useApp } from "@/context/AppContext";
+import { useRouter } from "expo-router";
 import { GlassCard } from "@/components/GlassCard";
 import { StatCard } from "@/components/StatCard";
 import { TaskItem } from "@/components/TaskItem";
@@ -29,7 +30,8 @@ export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { t, theme } = useSettings();
-  const { tasks, students, properties, projects, goals, addTask, toggleTask, deleteTask } = useApp();
+  const { tasks, students, properties, projects, goals, reminders, addTask, toggleTask, deleteTask } = useApp();
+  const router = useRouter();
   const [addVisible, setAddVisible] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [search, setSearch] = useState("");
@@ -65,12 +67,27 @@ export default function HomeScreen() {
             <Text style={[styles.brand, { color: colors.primary }]}>{t.brand}</Text>
             <Text style={[styles.date, { color: colors.mutedForeground }]}>{dateStr}</Text>
           </View>
-          <Pressable
-            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setSettingsVisible(true); }}
-            style={[styles.avatar, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "44" }]}
-          >
-            <Feather name="settings" size={18} color={colors.primary} />
-          </Pressable>
+          <View style={styles.headerActions}>
+            <Pressable
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/productivity"); }}
+              style={[styles.avatar, { backgroundColor: "#8B5CF622", borderColor: "#8B5CF644", marginRight: 8 }]}
+            >
+              <Feather name="bell" size={18} color="#8B5CF6" />
+              {reminders.filter(r => r.enabled && !r.completed).length > 0 && (
+                <View style={styles.bellBadge}>
+                  <Text style={styles.bellBadgeText}>
+                    {reminders.filter(r => r.enabled && !r.completed).length}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+            <Pressable
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setSettingsVisible(true); }}
+              style={[styles.avatar, { backgroundColor: colors.primary + "22", borderColor: colors.primary + "44" }]}
+            >
+              <Feather name="settings" size={18} color={colors.primary} />
+            </Pressable>
+          </View>
         </View>
 
         {/* Search */}
@@ -182,6 +199,46 @@ export default function HomeScreen() {
           </GlassCard>
         </View>
 
+        {/* Upcoming Reminders Widget */}
+        {reminders.filter(r => r.enabled && !r.completed).length > 0 && (
+          <View style={{ marginTop: 18 }}>
+            <SectionHeader
+              title={t.upcomingReminders}
+              onAction={() => router.push("/(tabs)/productivity")}
+              actionLabel="View All →"
+            />
+            <GlassCard>
+              {reminders
+                .filter(r => r.enabled && !r.completed)
+                .sort((a, b) => a.time.localeCompare(b.time))
+                .slice(0, 3)
+                .map((r, i, arr) => {
+                  const pColor = r.priority === "high" ? "#EF4444" : r.priority === "medium" ? "#F59E0B" : "#22C55E";
+                  return (
+                    <View
+                      key={r.id}
+                      style={[
+                        styles.reminderRow,
+                        i < arr.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border },
+                      ]}
+                    >
+                      <View style={[styles.reminderDot, { backgroundColor: pColor + "22" }]}>
+                        <Feather name="bell" size={12} color={pColor} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.reminderTitle, { color: colors.foreground }]} numberOfLines={1}>{r.title}</Text>
+                        <Text style={[styles.reminderTime, { color: colors.mutedForeground }]}>{r.time} · {r.category}</Text>
+                      </View>
+                      <View style={[styles.repeatBadge, { backgroundColor: colors.muted }]}>
+                        <Text style={[styles.repeatText, { color: colors.mutedForeground }]}>{r.repeatType}</Text>
+                      </View>
+                    </View>
+                  );
+                })}
+            </GlassCard>
+          </View>
+        )}
+
         {/* Business Snapshot */}
         <View style={{ marginTop: 18 }}>
           <SectionHeader title={t.businessSnapshot} />
@@ -244,4 +301,13 @@ const styles = StyleSheet.create({
   snapIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   snapLabel: { fontSize: 10, fontFamily: "Inter_500Medium", letterSpacing: 0.3 },
   snapVal: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  headerActions: { flexDirection: "row", alignItems: "center" },
+  bellBadge: { position: "absolute", top: -4, right: -4, backgroundColor: "#EF4444", borderRadius: 99, minWidth: 16, height: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 3 },
+  bellBadgeText: { color: "#fff", fontSize: 9, fontFamily: "Inter_700Bold" },
+  reminderRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10 },
+  reminderDot: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  reminderTitle: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  reminderTime: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 2 },
+  repeatBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
+  repeatText: { fontSize: 10, fontFamily: "Inter_500Medium" },
 });

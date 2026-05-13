@@ -33,6 +33,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "person", selected: "person.fill" }} />
         <Label>{t.navPersonal}</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="productivity">
+        <Icon sf={{ default: "bolt", selected: "bolt.fill" }} />
+        <Label>{t.navProductivity}</Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
@@ -81,6 +85,7 @@ function ClassicTabLayout() {
       <Tabs.Screen name="royalhomes" options={{ title: t.navRealEstate, tabBarIcon: ({ color }) => tabIcon("home", color, "house.lodge") }} />
       <Tabs.Screen name="aama" options={{ title: t.navAama, tabBarIcon: ({ color }) => tabIcon("layers", color, "paintpalette") }} />
       <Tabs.Screen name="personal" options={{ title: t.navPersonal, tabBarIcon: ({ color }) => tabIcon("user", color, "person") }} />
+      <Tabs.Screen name="productivity" options={{ title: t.navProductivity, tabBarIcon: ({ color }) => tabIcon("zap", color, "bolt") }} />
     </Tabs>
   );
 }

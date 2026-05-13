@@ -53,6 +53,8 @@ export const en = {
   saved: "Saved", attendanceReport: "Attendance Report", sessions: "Sessions",
   attendanceRate: "Attendance Rate", noAttendance: "No attendance records yet",
   markSession: "Mark Session",
+  navProductivity: "Plan",
+  upcomingReminders: "Upcoming Reminders", noReminders: "No reminders",
 };
 
 export const so: typeof en = {
@@ -110,6 +112,8 @@ export const so: typeof en = {
   saved: "La Keydsay", attendanceReport: "Warbixinta Xaadirinta", sessions: "Fasalada",
   attendanceRate: "Heerka Xaadirinta", noAttendance: "Xog xaadirin ma jirto",
   markSession: "Calaamadee Fasalka",
+  navProductivity: "Qorshe",
+  upcomingReminders: "Xusuusin Soo Socda", noReminders: "Xusuusin ma jirto",
 };
 
 export const ar: typeof en = {
@@ -167,6 +171,8 @@ export const ar: typeof en = {
   saved: "محفوظ", attendanceReport: "تقرير الحضور", sessions: "جلسات",
   attendanceRate: "نسبة الحضور", noAttendance: "لا توجد سجلات حضور",
   markSession: "تسجيل الجلسة",
+  navProductivity: "تخطيط",
+  upcomingReminders: "التذكيرات القادمة", noReminders: "لا توجد تذكيرات",
 };
 
 export const es: typeof en = {
@@ -224,6 +230,8 @@ export const es: typeof en = {
   saved: "Guardado", attendanceReport: "Informe de Asistencia", sessions: "Sesiones",
   attendanceRate: "Tasa de Asistencia", noAttendance: "Sin registros de asistencia",
   markSession: "Marcar Sesión",
+  navProductivity: "Plan",
+  upcomingReminders: "Próximos Recordatorios", noReminders: "Sin recordatorios",
 };
 
 export const translations = { en, so, ar, es } as const;
