@@ -49,6 +49,10 @@ export const en = {
   sleep: "Sleep", meals: "Meals", comingSoon: "Coming Soon",
   addTask: "Add Task", addGoal: "Add Goal", taskPlaceholder: "What needs to be done?",
   goalPlaceholder: "e.g. Read 10 pages",
+  present: "Present", absent: "Absent", allPresent: "All Present", allAbsent: "All Absent",
+  saved: "Saved", attendanceReport: "Attendance Report", sessions: "Sessions",
+  attendanceRate: "Attendance Rate", noAttendance: "No attendance records yet",
+  markSession: "Mark Session",
 };
 
 export const so: typeof en = {
@@ -102,6 +106,10 @@ export const so: typeof en = {
   sleep: "Hurdo", meals: "Cuntada", comingSoon: "Dhawaan",
   addTask: "Kudar Hawsha", addGoal: "Kudar Yool", taskPlaceholder: "Maxaa la qabsan?",
   goalPlaceholder: "Tusaale: Akri 10 Bog",
+  present: "Jooge", absent: "Maqan", allPresent: "Dhammaan Joogan", allAbsent: "Dhammaan Maqan",
+  saved: "La Keydsay", attendanceReport: "Warbixinta Xaadirinta", sessions: "Fasalada",
+  attendanceRate: "Heerka Xaadirinta", noAttendance: "Xog xaadirin ma jirto",
+  markSession: "Calaamadee Fasalka",
 };
 
 export const ar: typeof en = {
@@ -155,6 +163,10 @@ export const ar: typeof en = {
   sleep: "النوم", meals: "الوجبات", comingSoon: "قريباً",
   addTask: "إضافة مهمة", addGoal: "إضافة هدف", taskPlaceholder: "ما الذي يجب فعله؟",
   goalPlaceholder: "مثال: اقرأ 10 صفحات",
+  present: "حاضر", absent: "غائب", allPresent: "الكل حاضر", allAbsent: "الكل غائب",
+  saved: "محفوظ", attendanceReport: "تقرير الحضور", sessions: "جلسات",
+  attendanceRate: "نسبة الحضور", noAttendance: "لا توجد سجلات حضور",
+  markSession: "تسجيل الجلسة",
 };
 
 export const es: typeof en = {
@@ -208,6 +220,10 @@ export const es: typeof en = {
   sleep: "Sueño", meals: "Comidas", comingSoon: "Próximamente",
   addTask: "Agregar Tarea", addGoal: "Agregar Meta", taskPlaceholder: "¿Qué hay que hacer?",
   goalPlaceholder: "Ej: Leer 10 páginas",
+  present: "Presente", absent: "Ausente", allPresent: "Todos Presentes", allAbsent: "Todos Ausentes",
+  saved: "Guardado", attendanceReport: "Informe de Asistencia", sessions: "Sesiones",
+  attendanceRate: "Tasa de Asistencia", noAttendance: "Sin registros de asistencia",
+  markSession: "Marcar Sesión",
 };
 
 export const translations = { en, so, ar, es } as const;

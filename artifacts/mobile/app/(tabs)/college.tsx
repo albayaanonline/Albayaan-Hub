@@ -21,6 +21,7 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { StudentCard } from "@/components/StudentCard";
 import { StudentFormModal } from "@/components/StudentFormModal";
 import { StudentDetailModal } from "@/components/StudentDetailModal";
+import { AttendanceModal } from "@/components/AttendanceModal";
 import { AddModal } from "@/components/AddModal";
 
 const GREEN = "#22C55E";
@@ -35,6 +36,7 @@ export default function CollegeScreen() {
 
   const [addStudentVisible, setAddStudentVisible] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [attendanceVisible, setAttendanceVisible] = useState(false);
   const [addTaskVisible, setAddTaskVisible] = useState(false);
   const [search, setSearch] = useState("");
   const [filterTeacher, setFilterTeacher] = useState("All");
@@ -118,14 +120,14 @@ export default function CollegeScreen() {
         {/* Quick Actions */}
         <View style={styles.quickRow}>
           {[
-            { icon: "message-circle", label: t.whatsappWorkflow, color: "#25D366" },
-            { icon: "phone", label: t.callsFollowup, color: "#3B82F6" },
-            { icon: "calendar", label: t.attendance, color: "#8B5CF6" },
-            { icon: "clock", label: t.schedule, color: colors.accent },
+            { icon: "message-circle", label: t.whatsappWorkflow, color: "#25D366", action: () => {} },
+            { icon: "phone", label: t.callsFollowup, color: "#3B82F6", action: () => {} },
+            { icon: "calendar", label: t.attendance, color: "#8B5CF6", action: () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setAttendanceVisible(true); } },
+            { icon: "clock", label: t.schedule, color: colors.accent, action: () => {} },
           ].map(item => (
             <Pressable
               key={item.label}
-              onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+              onPress={item.action}
               style={[styles.quickCard, { backgroundColor: colors.card, borderColor: colors.border }]}
             >
               <View style={[styles.quickIcon, { backgroundColor: item.color + "22" }]}>
@@ -312,6 +314,9 @@ export default function CollegeScreen() {
         onUpdate={(id, updates) => { updateStudent(id, updates); setSelectedStudent(null); }}
         onDelete={id => { deleteStudent(id); setSelectedStudent(null); }}
       />
+
+      {/* Attendance Modal */}
+      <AttendanceModal visible={attendanceVisible} onClose={() => setAttendanceVisible(false)} />
 
       {/* Add Task Modal */}
       <AddModal

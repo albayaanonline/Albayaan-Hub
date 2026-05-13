@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
 import { useSettings } from "@/context/SettingsContext";
-import { Student } from "@/context/AppContext";
+import { useApp, Student } from "@/context/AppContext";
 import { Badge } from "@/components/Badge";
 
 const STATUS_COLOR: Record<Student["status"], string> = {
@@ -30,12 +30,16 @@ interface StudentCardProps {
 export function StudentCard({ student: s, onPress, onDelete }: StudentCardProps) {
   const colors = useColors();
   const { t } = useSettings();
+  const { getStudentAttendance } = useApp();
 
   const statusColor = STATUS_COLOR[s.status];
   const subjectColor = SUBJECT_COLOR[s.subject] ?? colors.primary;
   const statusLabel = s.status === "active" ? t.active : s.status === "pending" ? t.pending : t.stopped;
   const payColor = s.paymentStatus === "paid" ? "#22C55E" : "#EF4444";
   const payLabel = s.paymentStatus === "paid" ? t.paid : t.unpaid;
+
+  const att = getStudentAttendance(s.id);
+  const attColor = att.total === 0 ? colors.mutedForeground : att.percent >= 75 ? "#22C55E" : att.percent >= 50 ? "#F59E0B" : "#EF4444";
 
   return (
     <Pressable
@@ -66,25 +70,37 @@ export function StudentCard({ student: s, onPress, onDelete }: StudentCardProps)
           <Feather name="chevron-right" size={16} color={colors.mutedForeground} style={{ marginLeft: 8 }} />
         </View>
 
-        {/* Summary */}
+        {/* Summary row */}
         <View style={styles.summaryRow}>
-          <InfoPill icon="user" label={s.teacher || "—"} colors={colors} />
-          <InfoPill icon="calendar" label={`${s.day} ${s.time}`} colors={colors} />
-          <InfoPill icon="credit-card" label={payLabel} colors={colors} accentColor={payColor} />
+          <InfoPill icon="user" label={s.teacher || "—"} color={colors.mutedForeground} />
+          <InfoPill icon="calendar" label={`${s.day} ${s.time}`} color={colors.mutedForeground} />
+          <InfoPill icon="credit-card" label={payLabel} color={payColor} />
+          {att.total > 0 && (
+            <InfoPill icon="check-square" label={`${att.percent}%`} color={attColor} />
+          )}
         </View>
+
+        {/* Attendance bar (only if we have records) */}
+        {att.total > 0 && (
+          <View style={styles.attRow}>
+            <View style={[styles.attTrack, { backgroundColor: colors.muted }]}>
+              <View style={[styles.attFill, { width: `${att.percent}%` as any, backgroundColor: attColor }]} />
+            </View>
+            <Text style={[styles.attLabel, { color: attColor }]}>
+              {att.present}/{att.total} {t.present}
+            </Text>
+          </View>
+        )}
       </View>
     </Pressable>
   );
 }
 
-function InfoPill({ icon, label, colors, accentColor }: {
-  icon: string; label: string; colors: ReturnType<typeof useColors>; accentColor?: string;
-}) {
-  const col = accentColor ?? colors.mutedForeground;
+function InfoPill({ icon, label, color }: { icon: string; label: string; color: string }) {
   return (
     <View style={pillSt.wrap}>
-      <Feather name={icon as any} size={10} color={col} />
-      <Text style={[pillSt.text, { color: col }]} numberOfLines={1}>{label}</Text>
+      <Feather name={icon as any} size={10} color={color} />
+      <Text style={[pillSt.text, { color }]} numberOfLines={1}>{label}</Text>
     </View>
   );
 }
@@ -111,5 +127,9 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 18, fontFamily: "Inter_700Bold" },
   name: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   nickname: { fontSize: 11, fontFamily: "Inter_400Regular", fontStyle: "italic", marginTop: 1 },
-  summaryRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  summaryRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 6 },
+  attRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+  attTrack: { flex: 1, height: 4, borderRadius: 99, overflow: "hidden", maxWidth: 120 },
+  attFill: { height: "100%", borderRadius: 99 },
+  attLabel: { fontSize: 10, fontFamily: "Inter_700Bold" },
 });

@@ -85,6 +85,21 @@ export interface Goal {
   category: "college" | "royalhomes" | "aama" | "personal";
 }
 
+export interface AttendanceRecord {
+  id: string;
+  studentId: string;
+  date: string; // YYYY-MM-DD
+  present: boolean;
+  note?: string;
+}
+
+export interface AttendanceStats {
+  total: number;
+  present: number;
+  percent: number;
+  records: AttendanceRecord[];
+}
+
 interface AppState {
   tasks: Task[];
   students: Student[];
@@ -93,6 +108,7 @@ interface AppState {
   projects: Project[];
   habitLog: HabitLog;
   goals: Goal[];
+  attendance: AttendanceRecord[];
   addTask: (task: Omit<Task, "id" | "createdAt">) => void;
   toggleTask: (id: string) => void;
   deleteTask: (id: string) => void;
@@ -111,6 +127,9 @@ interface AppState {
   togglePrayer: (name: string) => void;
   updateHabit: (updates: Partial<HabitLog>) => void;
   updateGoal: (id: string, progress: number) => void;
+  markAttendance: (records: Array<{ studentId: string; present: boolean; note?: string }>, date: string) => void;
+  getStudentAttendance: (studentId: string) => AttendanceStats;
+  getSessionDates: () => string[];
 }
 
 const uid = () => Date.now().toString() + Math.random().toString(36).substr(2, 9);
@@ -261,6 +280,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [projects, setProjects] = useState<Project[]>(defaultProjects);
   const [habitLog, setHabitLog] = useState<HabitLog>(defaultHabitLog());
   const [goals, setGoals] = useState<Goal[]>(defaultGoals);
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -275,6 +295,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (saved.leads) setLeads(saved.leads);
           if (saved.projects) setProjects(saved.projects);
           if (saved.goals) setGoals(saved.goals);
+          if (saved.attendance) setAttendance(saved.attendance);
           if (saved.habitLog) {
             const log: HabitLog = saved.habitLog;
             setHabitLog(log.date !== todayStr() ? defaultHabitLog() : log);
@@ -293,8 +314,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    persist({ tasks, students, properties, leads, projects, goals, habitLog });
-  }, [tasks, students, properties, leads, projects, goals, habitLog, loaded, persist]);
+    persist({ tasks, students, properties, leads, projects, goals, habitLog, attendance });
+  }, [tasks, students, properties, leads, projects, goals, habitLog, attendance, loaded, persist]);
 
   const addTask = useCallback((task: Omit<Task, "id" | "createdAt">) => {
     setTasks(prev => [{ ...task, id: uid(), createdAt: new Date().toISOString() }, ...prev]);
@@ -359,17 +380,49 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setGoals(prev => prev.map(g => g.id === id ? { ...g, progress } : g));
   }, []);
 
+  const markAttendance = useCallback((
+    records: Array<{ studentId: string; present: boolean; note?: string }>,
+    date: string
+  ) => {
+    setAttendance(prev => {
+      // Remove existing records for this date
+      const without = prev.filter(r => r.date !== date);
+      const newRecords: AttendanceRecord[] = records.map(r => ({
+        id: `att_${date}_${r.studentId}`,
+        studentId: r.studentId,
+        date,
+        present: r.present,
+        note: r.note ?? "",
+      }));
+      return [...without, ...newRecords];
+    });
+  }, []);
+
+  const getStudentAttendance = useCallback((studentId: string) => {
+    const recs = attendance.filter(r => r.studentId === studentId);
+    const total = recs.length;
+    const present = recs.filter(r => r.present).length;
+    const percent = total > 0 ? Math.round((present / total) * 100) : 0;
+    return { total, present, percent, records: recs };
+  }, [attendance]);
+
+  const getSessionDates = useCallback((): string[] => {
+    const dates = new Set(attendance.map(r => r.date));
+    return Array.from(dates).sort().reverse();
+  }, [attendance]);
+
   if (!loaded) return null;
 
   return (
     <AppContext.Provider value={{
-      tasks, students, properties, leads, projects, habitLog, goals,
+      tasks, students, properties, leads, projects, habitLog, goals, attendance,
       addTask, toggleTask, deleteTask,
       addStudent, updateStudent, deleteStudent,
       addProperty, updateProperty, deleteProperty,
       addLead, updateLead, deleteLead,
       addProject, updateProject, deleteProject,
       togglePrayer, updateHabit, updateGoal,
+      markAttendance, getStudentAttendance, getSessionDates,
     }}>
       {children}
     </AppContext.Provider>
