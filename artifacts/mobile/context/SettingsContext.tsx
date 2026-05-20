@@ -2,6 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { translations, Language, Translations } from "@/constants/translations";
 
+export type { Language, Translations };
+
 export type Currency = "USD" | "SLSH";
 export type Theme = "dark" | "light";
 

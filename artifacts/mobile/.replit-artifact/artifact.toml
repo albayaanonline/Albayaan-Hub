@@ -3,20 +3,19 @@ previewPath = "/"
 title = "ALBAYAAN Dashboard"
 version = "1.0.0"
 id = "artifacts/mobile"
-router = "expo-domain"
+router = "path"
 
 [[integratedSkills]]
 name = "expo"
 version = "1.0.0"
 
 [[services]]
-ensurePreviewReachable = "/status"
 name = "expo"
 paths = [ "/" ]
 localPort = 18115
 
 [services.development]
-run = "pnpm --filter @workspace/mobile run dev"
+run = "node server/serve.js"
 
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/mobile", "run", "build" ]

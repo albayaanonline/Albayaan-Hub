@@ -407,7 +407,7 @@ function ReminderCard({
   const repeatLabel = r.repeatType === "none" ? "Once" : r.repeatType.charAt(0).toUpperCase() + r.repeatType.slice(1);
 
   return (
-    <GlassCard style={[styles.reminderCard, !r.enabled && { opacity: 0.55 }]}>
+    <GlassCard style={[styles.reminderCard, !r.enabled ? { opacity: 0.55 } : undefined]}>
       {/* Priority strip */}
       <View style={[styles.strip, { backgroundColor: pColor }]} />
       <View style={styles.reminderInner}>

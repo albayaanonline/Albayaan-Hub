@@ -1,24 +1,39 @@
 {
   "expo": {
-    "name": "ALBAYAAN Dashboard",
+    "name": "Albayaan Hub",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
-    "userInterfaceStyle": "dark",
+    "scheme": "albayaan",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0D0F14"
+      "backgroundColor": "#070B14"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.albayaan.hub"
     },
-    "android": {},
+    "android": {
+      "package": "com.albayaan.hub",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#070B14"
+      }
+    },
     "web": {
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/icon.png",
+      "bundler": "metro",
+      "name": "Albayaan Hub",
+      "shortName": "Albayaan",
+      "lang": "en",
+      "themeColor": "#3B82F6",
+      "backgroundColor": "#070B14",
+      "display": "standalone",
+      "orientation": "portrait"
     },
     "plugins": [
       [
@@ -31,8 +46,7 @@
       "expo-web-browser"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     }
   }
 }
